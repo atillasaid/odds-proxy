@@ -35,14 +35,22 @@ def get_odds(league: str):
 
     params = {
         "apiKey": API_KEY,
+        "regions": "eu",
         "markets": "h2h",
         "oddsFormat": "decimal"
     }
 
     try:
         response = requests.get(url, params=params, timeout=20)
-        response.raise_for_status()
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        data = response.json()
 
-    return JSONResponse(content=response.json())
+        if response.status_code != 200:
+            return JSONResponse(
+                status_code=response.status_code,
+                content=data
+            )
+
+        return JSONResponse(content=data)
+
+    except requests.exceptions.RequestException as e:
+        raise HTTPException(status_code=500, detail=str(e))
